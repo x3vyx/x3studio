@@ -23,6 +23,7 @@ import {
 import { useCustomThemes } from "../../hooks/useCustomThemes";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useTheme } from "../../hooks/useTheme";
+import { SceneMotionRow } from "../../scene/SceneSettings";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
@@ -224,6 +225,7 @@ export function AppearanceSettingsPanel() {
             </div>
           }
         />
+        <SceneMotionRow />
 
         <SettingsRow
           {...searchableSetting("setting-glass-opacity")}

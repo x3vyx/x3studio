@@ -1,6 +1,7 @@
 import { resolveCommandPath } from "@t3tools/shared/shell";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
+import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
@@ -50,6 +51,13 @@ export class MediaPreviews extends Context.Service<
     ) => Effect.Effect<string | null>;
     /** The path of a JSON list of loudness from 0 to 100, or null when the file has no sound. */
     readonly peaks: (source: PreviewSource) => Effect.Effect<string | null>;
+    /** The path of anything else ffmpeg makes from a file, or null when it could not. */
+    readonly made: <E>(
+      source: PreviewSource,
+      extension: string,
+      render: (command: string, output: string) => Effect.Effect<void, E>,
+      limit?: Duration.Input,
+    ) => Effect.Effect<string | null>;
   }
 >()("t3/gameStudio/MediaPreviews") {}
 
@@ -139,6 +147,7 @@ const make = Effect.gen(function* () {
     source: PreviewSource,
     extension: string,
     render: (command: string, output: string) => Effect.Effect<void, E>,
+    limit: Duration.Input = RENDER_TIMEOUT,
   ) {
     const key = yield* digest
       .digest(
@@ -171,7 +180,7 @@ const make = Effect.gen(function* () {
           ),
           Effect.andThen(moveWhenFree(fs, temporary, file)),
           Effect.as(file),
-          Effect.timeout(RENDER_TIMEOUT),
+          Effect.timeout(limit),
           Effect.ensuring(fs.remove(temporary, { force: true }).pipe(Effect.ignore)),
         );
       }).pipe(
@@ -319,6 +328,7 @@ const make = Effect.gen(function* () {
     available: ffmpeg.pipe(Effect.map((command) => command !== null)),
     picture,
     peaks,
+    made: cached,
   });
 });
 
