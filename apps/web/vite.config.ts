@@ -13,6 +13,7 @@ import pdfjsPkg from "pdfjs-dist/package.json" with { type: "json" };
 
 import { DEV_PROXIED_PATH_PREFIXES } from "@t3tools/shared/devProxy";
 
+import { webAppName } from "../../scripts/lib/app-name";
 import { cliTestFiles } from "../../scripts/lib/cli-test-files";
 import { loadRepoEnv } from "../../scripts/lib/public-config";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version";
@@ -477,6 +478,7 @@ export default defineConfig(({ command, mode }) => {
       configuredHostedAppChannel ? hostedConnectionPlugin() : undefined,
       devCompressionPlugin(),
       desktopFrontendPlugin(),
+      webAppName(),
       chunkCycleGuardPlugin(),
       dropUnreferencedAssetsPlugin(),
       wholeCjkFontsOnlyPlugin(),
