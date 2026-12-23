@@ -299,6 +299,7 @@ import { usePanelAnimationSettings, usePanelPresence } from "../panelAnimations"
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useWorktreeRepositoryChoices } from "../hooks/useWorktreeRepositoryChoices";
 import { useRememberedWorktreeRepositories } from "../worktreeRepositoryChoiceStore";
+import { resolveThreadDetailsVisibility } from "./chat/threadDetailsItems";
 import { useActiveCopyReferenceReader } from "../hooks/useActiveCopyReferenceTarget";
 import { isPreviewFocused } from "../lib/previewFocus";
 import { getTerminalFocusOwner } from "../lib/terminalFocus";
@@ -2762,6 +2763,10 @@ export default function ChatView(props: ChatViewProps) {
     isGitRepo,
     tracksGitRepositories: worktreeRepositoryChoices.tracksGitRepositories,
   });
+  // Only programmers choose where a chat works, unless it is not in the project's own folder.
+  const showsWorkspaceModes =
+    workspaceModesOffered &&
+    (envMode === "worktree" || resolveThreadDetailsVisibility(settings).workspace);
   const prepareWorktreeOnEdit = useStableCallback(() => {
     if (!isLocalDraftThread || sendEnvMode !== "worktree" || activeWorktreePath) return;
     createWorktreeWhileTyping(
@@ -4736,7 +4741,7 @@ export default function ChatView(props: ChatViewProps) {
                                   projectId={activeThread.projectId}
                                   worktreePath={activeThread.worktreePath}
                                   isServerThread={isServerThread}
-                                  showGitControls={workspaceModesOffered}
+                                  showGitControls={showsWorkspaceModes}
                                   showBranchControls={isGitRepo}
                                   {...(routeKind === "draft" && draftId ? { draftId } : {})}
                                   onEnvModeChange={onEnvModeChangeStable}
