@@ -3,6 +3,8 @@ import type { M } from "gt-i18n";
 import type { T3McpToolSummaryAction } from "@t3tools/shared/t3McpToolPresentation";
 import { nonEmptyStructuredContent } from "@t3tools/shared/toolOutput";
 
+import { studioToolLabel, summarizeStudioCalls } from "./studioToolSummary.ts";
+
 export interface T3ToolSummaryCall {
   readonly input: unknown;
   readonly output: unknown;
@@ -78,6 +80,9 @@ export function t3ToolOutcomeLabel(
   resolve: M = mSource,
   changeRequest?: { readonly label: string; readonly number: number },
 ): string | undefined {
+  if (action === "studio") {
+    return studioToolLabel(readInput(call.input), readResult(call.output).data);
+  }
   if (
     action !== "watch-pr" &&
     action !== "create-pr" &&
@@ -1225,6 +1230,9 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "studio":
+      label = summarizeStudioCalls(selected.length, done);
+      break;
     case "tool-search": {
       const count = selected.length;
       label = done

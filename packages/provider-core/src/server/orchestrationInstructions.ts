@@ -14,6 +14,26 @@ const THEME_ROUTING = `- A user who asks by name to restyle T3 Code itself means
 const WIDGET_ROUTING = `- A widget for the user's own phone Home Screen: \`t3_widget_set\`, never widget code. Code only for a widget their project's app ships.
 `;
 
+export interface StudioIndex {
+  /** The programs and models on this computer. */
+  readonly tools: string;
+  /** The MCP servers that no chat loads. */
+  readonly servers: string;
+}
+let studioIndex: StudioIndex = { tools: "", servers: "" };
+/** What new chats are told is here, by name. The server keeps it current. */
+export const setStudioIndex = (index: StudioIndex) => {
+  studioIndex = index;
+};
+const studioNames = () =>
+  `${studioIndex.tools && ` On this computer: ${studioIndex.tools}.`}${
+    studioIndex.servers &&
+    `
+- The user also has these MCP servers. Their tools are not in your list, and they start when you use them: ${studioIndex.servers}. When a request may need one, call \`studio_guide\` with the job before you look elsewhere. It finds the tool, and \`studio_mcp_call\` runs it.`
+  }`;
+/** The constants below are built before the server knows any names, so their users add them. */
+const lateStudioNames = () => studioNames().trim();
+
 export interface T3CodeOrchestrationOptions {
   readonly themeRouting?: boolean;
   readonly widgetRouting?: boolean;
@@ -57,6 +77,7 @@ ${widgetRouting ? WIDGET_ROUTING : ""}${themeRouting ? THEME_ROUTING : ""}- ${
 - T3 tools may load late. Try the name once before calling it absent.`,
   `### Visuals and preview
 
+- Before you make or edit images, video, sound, 3D or a game, say which tool is best for it, or judge a link to one: \`studio_guide\` with the job. It has what this computer already has, the best one for each job, what worked before and links already judged. Use the best one, not the quickest to set up. Get something new only when none fits. For the next agent, keep how you got one to work (\`studio_save_method\`), which is best after you compared them (\`studio_save_best\`), and what you think of a link (\`studio_save_find\`).${studioNames()}
 - Answer data with a trend or comparison with a chart and show any visual asked for here: pass an HTML file or inline HTML to \`html_preview\`, then \`html_render\`. A screenshot file or text reply doesn't show it. Never start a server for it. Local images: absolute paths, unresized. Page tools write only on user request. Never use them to show results. An image to post, send or use elsewhere: a \`.png\` file path, never \`html_render\`.
 - Never use \`preview_*\` unasked to verify or show your own edit. Use them when the current request asks for browser work, including recording edits, or names a page or tab. Don't repeat preview calls from an earlier turn. Public pages: web fetch or search unless browser work was asked; then preview tools only. Close a tab you opened before you reply, unless the user asked for it or uses it.`,
 ];
@@ -128,6 +149,7 @@ export function t3AcpInstructions(state: T3AcpInstructionState): string {
           ...(state.hasBrowserTools ? [T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()] : []),
           ...(state.hasDeviceTools ? [T3_CODE_DEVICE_TOOL_INSTRUCTIONS] : []),
           T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim(),
+          ...(lateStudioNames() ? [lateStudioNames()] : []),
           ...(state.toolExposure === "deferred-proxy"
             ? [T3_CODE_ACP_DEFERRED_PROXY_INSTRUCTIONS]
             : []),
@@ -250,7 +272,8 @@ const orchestrationInstructions = (
 ) =>
   (nativeSubagents ? T3_CODE_ORCHESTRATION_INSTRUCTIONS : T3_CODE_DELEGATE_ONLY_INSTRUCTIONS) +
   (hasBrowserTools ? `\n${T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()}\n` : "") +
-  (hasDeviceTools ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS}\n` : "");
+  (hasDeviceTools ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS}\n` : "") +
+  (lateStudioNames() && `\n${lateStudioNames()}\n`);
 
 function prependT3OrchestrationInstructions(prompt: string, instructions: string): string {
   return `<t3_code_orchestration_instructions>${instructions.trim()}</t3_code_orchestration_instructions>\n\n<user_request>\n${prompt}\n</user_request>`;
