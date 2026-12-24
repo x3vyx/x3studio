@@ -37,6 +37,10 @@ To work from a [phone or browser](./remote-access.md), keep that computer awake.
 - [Voice input](./voice-input.md)
 - [Prompt links](./prompt-links.md)
 
+### Studio
+
+- [Game Studio: roadmap, images, videos, sounds, 3D models and running games](./game-studio.md)
+
 ### Projects, automation & customization
 
 - [Project settings, cleanup and scheduled tasks](./project-settings.md)

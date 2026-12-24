@@ -79,6 +79,7 @@ import { AttachedImagesContext, HostImageUrlContext } from "./chat/hostImageUrl"
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import { openChatFile, openMediaInStudio } from "./studio/openInStudio";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import React, {
@@ -907,6 +908,7 @@ function useChatMarkdownState(
         createAssetUrl,
         onOpenFile: threadRef
           ? (path) =>
+              openMediaInStudio(threadRef, resolvePanelFilePath(threadRef, path, cwd)) ||
               useRightPanelStore
                 .getState()
                 .openFile(threadRef, resolvePanelFilePath(threadRef, projectPanelPath(path), cwd))
@@ -1253,8 +1255,10 @@ function useChatMarkdownState(
         .openFile(threadRef, resolvePanelFilePath(threadRef, panelPath, cwd));
       return;
     }
-    const openAt = (path: string) =>
-      openFileLink(threadRef, resolvePanelFilePath(threadRef, path, cwd), fileLinkMeta.line);
+    const openAt = (path: string) => {
+      const filePath = resolvePanelFilePath(threadRef, path, cwd);
+      openChatFile(threadRef, filePath, () => openFileLink(threadRef, filePath, fileLinkMeta.line));
+    };
     if (
       fileLinkMeta.workspaceLookupPath === null ||
       !cwd ||
@@ -2186,7 +2190,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
                   threadId: threadRef.threadId,
                   path: filePath,
                 },
-                onOpen: () => useRightPanelStore.getState().openFile(threadRef, filePath),
+                onOpen: () => openChatFile(threadRef, filePath),
                 workspaceMutationId,
               }
             : imageSource._tag === "Direct"

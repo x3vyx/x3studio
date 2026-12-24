@@ -99,6 +99,7 @@ import { openThreadFind } from "./chat/threadFindStore";
 import { preloadThreadPullRequestsPanel } from "./chat/rightPanelSurfacePreload";
 import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { previewBridge } from "./preview/previewBridge";
+import { studioPaletteItems } from "./studio/studioPaletteItems";
 import {
   useDeferredValue,
   useEffect,
@@ -1839,6 +1840,10 @@ function OpenCommandPaletteDialog(props: {
         useRightPanelStore.getState().open(threadRef, "subagents");
       },
     });
+  }
+
+  if (activeCopyProject && referencePanelRef) {
+    actionItems.push(...studioPaletteItems(referencePanelRef, messages));
   }
 
   if (activeThread !== null && canShareActiveThreadWithGuest) {

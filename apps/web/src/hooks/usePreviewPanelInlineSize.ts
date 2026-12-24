@@ -23,6 +23,8 @@ export function usePreviewPanelInlineSize(
     readonly enabled?: boolean | undefined;
     readonly widthStorageKey?: string | undefined;
     readonly defaultWidth?: number | undefined;
+    /** A default for content that needs room, as a share of the widest the panel can be. */
+    readonly defaultShare?: number | undefined;
     readonly container?: HTMLElement | null | undefined;
   } = {},
 ): PreviewPanelInlineSize {
@@ -36,13 +38,16 @@ export function usePreviewPanelInlineSize(
   const nextDefaultWidth = options.defaultWidth ?? PREVIEW_PANEL_DEFAULT_WIDTH;
   const [defaultWidth, setDefaultWidth] = useState(nextDefaultWidth);
   if (nextDefaultWidth < defaultWidth) setDefaultWidth(nextDefaultWidth);
+  // A share is of the room there is, so it grows with it too.
+  const unsavedWidth =
+    options.defaultShare === undefined ? defaultWidth : Math.round(maxWidth * options.defaultShare);
   const { width, keepWidth, handlers } = useResizableWidth({
     storageKey: options.widthStorageKey ?? PREVIEW_PANEL_WIDTH_STORAGE_KEY,
-    defaultWidth,
+    defaultWidth: unsavedWidth,
     minWidth: PREVIEW_PANEL_MIN_WIDTH,
     maxWidth,
     // A narrow row still fits the default beside a smaller column.
-    softMaxWidth: Math.max(defaultWidth, comfortableWidth),
+    softMaxWidth: Math.max(unsavedWidth, comfortableWidth),
     edge: "left",
   });
   const observeRow = (host: HTMLElement) => {
